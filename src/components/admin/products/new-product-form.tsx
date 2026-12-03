@@ -83,7 +83,7 @@ export function NewProductForm({ categories }: { categories: { id: string; name:
   }
 
   return (
-    <form onSubmit={(e) => submit(e, (e.nativeEvent as SubmitEvent).submitter?.getAttribute("value") === "publish")} className="grid gap-6 xl:grid-cols-[1fr_380px]">
+    <form onSubmit={(e) => submit(e, (e.nativeEvent as SubmitEvent).submitter?.getAttribute("value") === "publish")} className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_380px]">
       <div className="space-y-6">
         <Card title="1 · The dress">
           <div className="grid gap-4 sm:grid-cols-2">

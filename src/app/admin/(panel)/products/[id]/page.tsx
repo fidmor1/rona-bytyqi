@@ -43,7 +43,7 @@ export default async function EditProductPage({ params, searchParams }: { params
         actions={<ProductActions id={product.id} status={product.status} />}
       />
       {sp.created && <div className="mb-6"><Notice tone="ok">The dress was created{product.status === "published" ? " and is live in the shop" : " as a draft"}. Add more details below whenever you like.</Notice></div>}
-      <div className="grid gap-6 xl:grid-cols-[1fr_400px]">
+      <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_400px]">
         <div className="space-y-6">
           <ProductEditForm
             product={product}
