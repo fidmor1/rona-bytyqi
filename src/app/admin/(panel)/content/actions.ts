@@ -81,13 +81,17 @@ export async function saveHero(_p: unknown, form: FormData): Promise<ActionResul
     try {
       const path = await uploadSiteVideo(video, "hero");
       if (current.video_path) removedVideos.push(current.video_path as string);
+      if (current.video_poster_path) removed.push(current.video_poster_path as string);
       next.video_path = path;
+      next.video_poster_path = null; // the mobile/desktop image is used as the poster
     } catch (e) {
       return fail(e instanceof VideoError ? e.message : "Video upload failed.");
     }
   } else if (bool(form, "remove_video")) {
     if (current.video_path) removedVideos.push(current.video_path as string);
+    if (current.video_poster_path) removed.push(current.video_poster_path as string);
     next.video_path = null;
+    next.video_poster_path = null;
   }
   const { error } = await setBlock(session, "home.hero", next);
   if (error) return fail(friendlyDbError(error.message));

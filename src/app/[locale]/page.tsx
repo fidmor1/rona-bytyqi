@@ -15,7 +15,7 @@ export const revalidate = 60;
 
 interface Hero {
   eyebrow: I18nText; headline: I18nText; subheadline: I18nText; cta_label: I18nText; cta_href: string;
-  image_path: string | null; mobile_image_path: string | null; video_path?: string | null;
+  image_path: string | null; mobile_image_path: string | null; video_path?: string | null; video_poster_path?: string | null;
 }
 interface Sections {
   new_arrivals: boolean; best_sellers: boolean; collections: boolean; category_blocks: string[];
@@ -43,6 +43,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
   const heroImg = storageUrl("site-content", hero?.image_path);
   const heroMobile = storageUrl("site-content", hero?.mobile_image_path) ?? heroImg;
   const heroVideo = storageUrl("site-media", hero?.video_path);
+  const heroPoster = storageUrl("site-content", hero?.video_poster_path) ?? heroMobile;
   const L = (p: string) => href(p, locale);
   const catBlocks = s.category_blocks.map((slug) => categories.find((c) => c.slug === slug)).filter(Boolean) as typeof categories;
   const catCovers = await Promise.all(catBlocks.map((c) => listProducts({ category: c.slug, pageSize: 1 })));
@@ -51,31 +52,49 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
 
   return (
     <>
-      {/* HERO: full-width banner with a centred promo panel */}
-      <section className="relative h-[64svh] min-h-[440px] max-h-[700px] overflow-hidden bg-champagne">
-        {heroImg ? (
-          <>
-            <Image src={heroMobile!} alt="" fill priority sizes="100vw" className="object-cover object-top sm:hidden" />
-            <Image src={heroImg} alt="" fill priority sizes="100vw" className="hidden object-cover object-top sm:block" />
-          </>
-        ) : (
-          <div className="silk absolute inset-0" />
-        )}
-        {heroVideo && (
-          <video src={heroVideo} poster={heroImg ?? undefined} autoPlay muted loop playsInline preload="auto" aria-hidden="true"
-            className="absolute inset-0 h-full w-full object-cover motion-reduce:hidden" />
-        )}
-        <div className="relative flex h-full items-end justify-center px-4 pb-8 sm:items-center sm:pb-0">
-          <div className="max-w-xl bg-ivory/85 px-7 py-7 text-center backdrop-blur-[2px] animate-fade-up sm:px-14 sm:py-12">
+      {heroVideo ? (
+        /* HERO (video): full-screen portrait video on phones; video beside the headline on large screens */
+        <section className="relative h-[86svh] min-h-[560px] max-h-[900px] overflow-hidden bg-champagne lg:grid lg:h-[84svh] lg:grid-cols-[minmax(0,1fr)_40%] lg:bg-ivory">
+          <div className="absolute inset-0 lg:relative lg:order-2">
+            {heroPoster && <Image src={heroPoster} alt="" fill priority sizes="(min-width:1024px) 40vw, 100vw" className="object-cover object-[50%_70%]" />}
+            <video src={heroVideo} poster={heroPoster ?? undefined} autoPlay muted loop playsInline preload="auto" aria-hidden="true"
+              className="absolute inset-0 h-full w-full object-cover object-[50%_70%] motion-reduce:hidden" />
+          </div>
+          <div className="absolute inset-x-0 bottom-0 h-[50%] bg-gradient-to-t from-ink/85 via-ink/50 to-transparent lg:hidden" />
+          <div className="relative flex h-full items-end justify-center px-5 pb-8 lg:items-center lg:px-12 lg:pb-0">
+            <div className="max-w-xl text-center text-ivory animate-fade-up [text-shadow:0_1px_12px_rgb(0_0_0/.35)] lg:text-ink lg:[text-shadow:none]">
+            <p className="eyebrow !text-ivory/85 lg:!text-charcoal">{tr(hero?.eyebrow, locale) || "RONA BYTYQI"}</p>
+            <h1 className="display mt-3 text-[28px] sm:mt-4 sm:text-5xl lg:text-[72px] lg:font-extralight">
+              {tr(hero?.headline, locale) || "Elegance Without Boundaries."}
+            </h1>
+            {tr(hero?.subheadline, locale) && <p className="mx-auto mt-4 hidden max-w-md text-[14px] leading-relaxed text-charcoal lg:block">{tr(hero?.subheadline, locale)}</p>}
+            <Link href={L(hero?.cta_href || "/shop")} className="btn-outline mt-6 !border-ivory !text-ivory hover:!bg-ivory hover:!text-ink lg:mt-7 lg:!border-ink lg:!text-ink lg:hover:!bg-ink lg:hover:!text-ivory">{tr(hero?.cta_label, locale) || dict.common.shopNow}</Link>
+            </div>
+          </div>
+        </section>
+      ) : (
+        /* HERO (image): full-width banner with a centred promo panel */
+        <section className="relative h-[64svh] min-h-[440px] max-h-[700px] overflow-hidden bg-champagne">
+          {heroImg ? (
+            <>
+              <Image src={heroMobile!} alt="" fill priority sizes="100vw" className="object-cover object-top sm:hidden" />
+              <Image src={heroImg} alt="" fill priority sizes="100vw" className="hidden object-cover object-top sm:block" />
+            </>
+          ) : (
+            <div className="silk absolute inset-0" />
+          )}
+          <div className="relative flex h-full items-end justify-center px-4 pb-8 sm:items-center sm:pb-0">
+            <div className="max-w-xl bg-ivory/85 px-7 py-7 text-center backdrop-blur-[2px] animate-fade-up sm:px-14 sm:py-12">
             <p className="eyebrow text-charcoal">{tr(hero?.eyebrow, locale) || "RONA BYTYQI"}</p>
             <h1 className="display mt-3 text-[28px] sm:mt-4 sm:text-5xl lg:text-[56px]">
               {tr(hero?.headline, locale) || "Elegance Without Boundaries."}
             </h1>
             {tr(hero?.subheadline, locale) && <p className="mx-auto mt-4 max-w-md text-[14px] leading-relaxed text-charcoal">{tr(hero?.subheadline, locale)}</p>}
             <Link href={L(hero?.cta_href || "/shop")} className="btn-outline mt-7">{tr(hero?.cta_label, locale) || dict.common.shopNow}</Link>
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
+      )}
 
       {nothing && (
         <section className="container-luxe py-28 text-center">
