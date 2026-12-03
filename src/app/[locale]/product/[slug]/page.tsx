@@ -149,7 +149,7 @@ export default async function ProductPage({ params }: Props) {
       {related.items.length > 0 && (
         <section className="mt-20 pb-8 lg:mt-28">
           <div className="container-luxe"><SectionHeading title={dict.product.related} /></div>
-          <ProductRail products={related.items} />
+          <div className="container-luxe"><ProductRail products={related.items} /></div>
         </section>
       )}
     </>

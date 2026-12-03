@@ -54,16 +54,16 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
       <section className="relative h-[64svh] min-h-[440px] max-h-[700px] overflow-hidden bg-champagne">
         {heroImg ? (
           <>
-            <Image src={heroMobile!} alt="" fill priority sizes="100vw" className="object-cover sm:hidden" />
-            <Image src={heroImg} alt="" fill priority sizes="100vw" className="hidden object-cover sm:block" />
+            <Image src={heroMobile!} alt="" fill priority sizes="100vw" className="object-cover object-top sm:hidden" />
+            <Image src={heroImg} alt="" fill priority sizes="100vw" className="hidden object-cover object-top sm:block" />
           </>
         ) : (
           <div className="silk absolute inset-0" />
         )}
-        <div className="relative flex h-full items-center justify-center px-4">
-          <div className="max-w-xl bg-ivory/80 px-8 py-10 text-center backdrop-blur-[2px] animate-fade-up sm:px-14 sm:py-12">
+        <div className="relative flex h-full items-end justify-center px-4 pb-8 sm:items-center sm:pb-0">
+          <div className="max-w-xl bg-ivory/85 px-7 py-7 text-center backdrop-blur-[2px] animate-fade-up sm:px-14 sm:py-12">
             <p className="eyebrow text-charcoal">{tr(hero?.eyebrow, locale) || "RONA BYTYQI"}</p>
-            <h1 className="display mt-4 text-[34px] sm:text-5xl lg:text-[56px]">
+            <h1 className="display mt-3 text-[28px] sm:mt-4 sm:text-5xl lg:text-[56px]">
               {tr(hero?.headline, locale) || "Elegance Without Boundaries."}
             </h1>
             {tr(hero?.subheadline, locale) && <p className="mx-auto mt-4 max-w-md text-[14px] leading-relaxed text-charcoal">{tr(hero?.subheadline, locale)}</p>}
@@ -95,14 +95,14 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
       {/* CATEGORY BLOCKS: Evening / Gowns / Cocktail */}
       {catBlocks.length > 0 && (
         <section className="container-luxe pt-16 sm:pt-24">
-          <div className="grid gap-3 sm:grid-cols-3 sm:gap-4">
+          <div className={`grid gap-3 sm:gap-4 ${catBlocks.length === 2 ? "sm:grid-cols-2" : catBlocks.length >= 3 ? "sm:grid-cols-3" : ""}`}>
             {catBlocks.map((c, i) => {
               const cover = c.image_path ? storageUrl("site-content", c.image_path) : null;
               const first = catCovers[i]?.items[0]?.images[0];
               const img = cover ?? (first ? storageUrl("product-images", first.renditions?.["1280"] ?? first.storage_path) : null);
               return (
-                <Link key={c.id} href={L(`/shop/${c.slug}`)} className="group relative block aspect-[3/4] overflow-hidden bg-champagne sm:aspect-[2/3]">
-                  {img ? <Image src={img} alt={tr(c.name, locale)} fill sizes="(min-width:640px) 33vw, 100vw" className="object-cover transition-transform duration-[1.6s] ease-[var(--ease-luxe)] group-hover:scale-[1.04]" />
+                <Link key={c.id} href={L(`/shop/${c.slug}`)} className={`group relative block aspect-[3/4] overflow-hidden bg-champagne ${catBlocks.length === 2 ? "sm:aspect-[4/5]" : "sm:aspect-[2/3]"}`}>
+                  {img ? <Image src={img} alt={tr(c.name, locale)} fill sizes="(min-width:640px) 50vw, 100vw" className="object-cover object-top transition-transform duration-[1.6s] ease-[var(--ease-luxe)] group-hover:scale-[1.04]" />
                     : <div className="silk absolute inset-0" />}
                   <div className="absolute inset-x-0 bottom-6 flex justify-center">
                     <span className="bg-ivory px-6 py-3 text-[12px] font-medium uppercase tracking-[0.14em] text-ink transition-colors group-hover:bg-ink group-hover:text-ivory">{tr(c.name, locale)}</span>
@@ -126,7 +126,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
         <div className="grid items-center gap-8 lg:grid-cols-2 lg:gap-0">
           <div className="relative aspect-[4/5] w-full overflow-hidden bg-champagne lg:aspect-[5/6]">
             {catCovers[0]?.items[0]?.images[0] ? (
-              <Image src={storageUrl("product-images", catCovers[0].items[0].images[0].renditions?.["1280"] ?? catCovers[0].items[0].images[0].storage_path)!} alt="" fill sizes="(min-width:1024px) 50vw, 100vw" className="object-cover" />
+              <Image src={storageUrl("product-images", catCovers[0].items[0].images[0].renditions?.["1280"] ?? catCovers[0].items[0].images[0].storage_path)!} alt="" fill sizes="(min-width:1024px) 50vw, 100vw" className="object-cover object-top" />
             ) : <div className="silk absolute inset-0" />}
           </div>
           <div className="px-2 text-center lg:px-16 lg:text-left">
@@ -140,10 +140,10 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
       {s.collections && featuredCollections.length > 0 && (
         <section className="container-luxe pt-16 sm:pt-24">
           <SectionHeading title={dict.home.collections} />
-          <div className="grid gap-3 sm:grid-cols-2 sm:gap-4">
+          <div className={`grid gap-3 sm:gap-4 ${featuredCollections.length > 1 ? "sm:grid-cols-2" : ""}`}>
             {featuredCollections.slice(0, 4).map((c) => (
-              <Link key={c.id} href={L(`/collections/${c.slug}`)} className="group relative block aspect-[4/3] overflow-hidden bg-champagne">
-                {c.image_path ? <Image src={storageUrl("site-content", c.image_path)!} alt={tr(c.name, locale)} fill sizes="50vw" className="object-cover transition-transform duration-[1.6s] group-hover:scale-[1.04]" /> : <div className="silk absolute inset-0" />}
+              <Link key={c.id} href={L(`/collections/${c.slug}`)} className={`group relative block overflow-hidden bg-champagne ${featuredCollections.length > 1 ? "aspect-[4/3]" : "aspect-[4/5] sm:aspect-[21/9]"}`}>
+                {c.image_path ? <Image src={storageUrl("site-content", c.image_path)!} alt={tr(c.name, locale)} fill sizes={featuredCollections.length > 1 ? "50vw" : "100vw"} className="object-cover object-[50%_30%] transition-transform duration-[1.6s] group-hover:scale-[1.04]" /> : <div className="silk absolute inset-0" />}
                 <div className="absolute inset-0 grid place-items-center text-center">
                   <div className="bg-ivory/85 px-8 py-6"><h3 className="display text-2xl sm:text-3xl">{tr(c.name, locale)}</h3><p className="mt-2 text-[11px] font-medium uppercase tracking-[0.14em] text-charcoal underline underline-offset-4">{dict.common.discover}</p></div>
                 </div>
