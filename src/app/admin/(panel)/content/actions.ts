@@ -6,6 +6,7 @@ import { bool, fail, friendlyDbError, i18n, int, ok, optStr, str, type ActionRes
 import { svc } from "@/lib/admin/a-db";
 import { BANNER_PLACEMENTS, HOME_SECTIONS } from "@/lib/admin/a-content";
 import { ImageError, removeSiteImage, uploadSiteImage } from "@/lib/admin/images";
+import { removeSiteVideo, uploadSiteVideo, VideoError } from "@/lib/admin/media";
 import { audit } from "@/lib/server/log";
 import { createClient } from "@/lib/supabase/server";
 
@@ -74,9 +75,24 @@ export async function saveHero(_p: unknown, form: FormData): Promise<ActionResul
       next[key] = null;
     }
   }
+  const removedVideos: string[] = [];
+  const video = form.get("video");
+  if (video instanceof File && video.size > 0) {
+    try {
+      const path = await uploadSiteVideo(video, "hero");
+      if (current.video_path) removedVideos.push(current.video_path as string);
+      next.video_path = path;
+    } catch (e) {
+      return fail(e instanceof VideoError ? e.message : "Video upload failed.");
+    }
+  } else if (bool(form, "remove_video")) {
+    if (current.video_path) removedVideos.push(current.video_path as string);
+    next.video_path = null;
+  }
   const { error } = await setBlock(session, "home.hero", next);
   if (error) return fail(friendlyDbError(error.message));
   await Promise.all(removed.map((p) => removeSiteImage(p).catch(() => undefined)));
+  await Promise.all(removedVideos.map((p) => removeSiteVideo(p).catch(() => undefined)));
   return done("Homepage hero saved.");
 }
 

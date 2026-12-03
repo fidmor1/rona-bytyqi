@@ -10,9 +10,9 @@ import { ImageField } from "@/components/admin/content/image-field";
 
 type T = Record<string, string | undefined>;
 
-export function HeroForm({ hero, imageUrl, mobileUrl }: {
+export function HeroForm({ hero, imageUrl, mobileUrl, videoUrl }: {
   hero: { eyebrow?: T; headline?: T; subheadline?: T; cta_label?: T; cta_href?: string };
-  imageUrl: string | null; mobileUrl: string | null;
+  imageUrl: string | null; mobileUrl: string | null; videoUrl?: string | null;
 }) {
   return (
     <ActionForm action={saveHero} className="space-y-5">
@@ -22,6 +22,7 @@ export function HeroForm({ hero, imageUrl, mobileUrl }: {
             <ImageField name="image" label="Desktop image" current={imageUrl} hint="Landscape, at least 2400 px wide. Without an image a dark elegant background is shown." />
             <ImageField name="mobile_image" label="Mobile image (optional)" current={mobileUrl} aspect="aspect-[9/14] max-h-72" hint="Portrait. If empty, the desktop image is used." />
           </div>
+          <VideoField current={videoUrl ?? null} />
           <I18nField name="eyebrow" label="Small text above the headline" value={hero.eyebrow} />
           <I18nField name="headline" label="Headline" value={hero.headline} required />
           <I18nField name="subheadline" label="Text under the headline" value={hero.subheadline} multiline rows={2} />
@@ -162,4 +163,28 @@ export function FeaturedPicker({ products, selected }: { products: PickProduct[]
 
 function Thumb({ src }: { src: string | null }) {
   return <div className="h-12 w-9 shrink-0 overflow-hidden rounded-sm bg-porcelain">{src && <img src={src} alt="" className="h-full w-full object-cover" />}</div>;
+}
+
+/** Optional background video; the hero image stays as the poster and the fallback. */
+function VideoField({ current }: { current: string | null }) {
+  const [preview, setPreview] = useState<string | null>(null);
+  const [remove, setRemove] = useState(false);
+  const shown = preview ?? (remove ? null : current);
+  return (
+    <div>
+      <span className="mb-1.5 block text-[11px] font-medium uppercase tracking-[0.14em] text-stone">Background video (optional)</span>
+      <div className="relative mb-2 aspect-[16/9] max-h-64 overflow-hidden rounded-sm border border-line bg-porcelain">
+        {shown ? <video src={shown} muted loop autoPlay playsInline className="h-full w-full object-cover" /> : <div className="flex h-full items-center justify-center text-xs text-mist">No video — the image is shown</div>}
+      </div>
+      <input type="file" name="video" accept="video/mp4,video/webm"
+        onChange={(e) => { const f = e.target.files?.[0]; setPreview(f ? URL.createObjectURL(f) : null); if (f) setRemove(false); }}
+        className="block w-full text-xs file:mr-3 file:rounded-sm file:border file:border-line file:bg-white file:px-3 file:py-1.5 file:text-xs" />
+      <p className="mt-1 text-xs text-stone">MP4 or WebM, up to 25 MB. It plays silently on a loop; the image above is shown while it loads and to visitors who prefer reduced motion.</p>
+      {current && !preview && (
+        <label className="mt-2 flex items-center gap-2 text-xs text-stone">
+          <input type="checkbox" name="remove_video" checked={remove} onChange={(e) => setRemove(e.target.checked)} className={ui.checkbox} /> Remove video
+        </label>
+      )}
+    </div>
+  );
 }

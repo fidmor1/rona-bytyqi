@@ -15,7 +15,7 @@ export const revalidate = 60;
 
 interface Hero {
   eyebrow: I18nText; headline: I18nText; subheadline: I18nText; cta_label: I18nText; cta_href: string;
-  image_path: string | null; mobile_image_path: string | null;
+  image_path: string | null; mobile_image_path: string | null; video_path?: string | null;
 }
 interface Sections {
   new_arrivals: boolean; best_sellers: boolean; collections: boolean; category_blocks: string[];
@@ -42,6 +42,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
   const featured = featuredIds?.length ? await listProducts({ ids: featuredIds, pageSize: 12 }) : null;
   const heroImg = storageUrl("site-content", hero?.image_path);
   const heroMobile = storageUrl("site-content", hero?.mobile_image_path) ?? heroImg;
+  const heroVideo = storageUrl("site-media", hero?.video_path);
   const L = (p: string) => href(p, locale);
   const catBlocks = s.category_blocks.map((slug) => categories.find((c) => c.slug === slug)).filter(Boolean) as typeof categories;
   const catCovers = await Promise.all(catBlocks.map((c) => listProducts({ category: c.slug, pageSize: 1 })));
@@ -59,6 +60,10 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
           </>
         ) : (
           <div className="silk absolute inset-0" />
+        )}
+        {heroVideo && (
+          <video src={heroVideo} poster={heroImg ?? undefined} autoPlay muted loop playsInline preload="auto" aria-hidden="true"
+            className="absolute inset-0 h-full w-full object-cover motion-reduce:hidden" />
         )}
         <div className="relative flex h-full items-end justify-center px-4 pb-8 sm:items-center sm:pb-0">
           <div className="max-w-xl bg-ivory/85 px-7 py-7 text-center backdrop-blur-[2px] animate-fade-up sm:px-14 sm:py-12">

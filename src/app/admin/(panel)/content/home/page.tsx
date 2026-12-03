@@ -26,7 +26,7 @@ export default async function HomeContentPage() {
       <PageHeader title="Homepage" back={{ href: "/admin/content", label: "Website content" }} description="The first thing customers see. Save each block separately." />
       <div className="space-y-6">
         <Card title="Hero (top of the homepage)">
-          <HeroForm hero={hero as never} imageUrl={publicUrl("site-content", hero.image_path as string | null)} mobileUrl={publicUrl("site-content", hero.mobile_image_path as string | null)} />
+          <HeroForm hero={hero as never} imageUrl={publicUrl("site-content", hero.image_path as string | null)} mobileUrl={publicUrl("site-content", hero.mobile_image_path as string | null)} videoUrl={publicUrl("site-media", hero.video_path as string | null)} />
         </Card>
         <Card title="Sections — what shows and in which order">
           <SectionsForm sections={(get("home.sections") ?? {}) as Record<string, unknown>} categories={(cats ?? []).map((c) => ({ slug: c.slug, name: (c.name as Record<string, string>)?.en ?? c.slug }))} />
