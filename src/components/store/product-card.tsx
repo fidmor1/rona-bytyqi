@@ -34,35 +34,35 @@ export function ProductCard({ p, priority, sizes = "(min-width:1024px) 25vw, (mi
             </>
           ) : (
             <div className="silk flex h-full w-full items-end p-5">
-              <span className="font-serif text-2xl font-light italic text-charcoal/70">{name}</span>
+              <span className="text-[13px] uppercase tracking-[0.1em] text-stone">{name}</span>
             </div>
           )}
         </Link>
-        <div className="pointer-events-none absolute left-3 top-3 flex flex-col items-start gap-1.5">
+        <div className="pointer-events-none absolute right-3 top-3 flex flex-col items-end gap-1.5">
           {p.is_new_arrival && <span className="badge-new">{dict.badges.new}</span>}
           {onSale && <span className="badge-sale">{dict.badges.sale}</span>}
           {p.is_bestseller && !p.is_new_arrival && <span className="badge-new">{dict.badges.bestseller}</span>}
         </div>
         <button onClick={() => wish.toggle(p.id)} aria-pressed={wish.has(p.id)}
           aria-label={wish.has(p.id) ? dict.product.wishlistRemove : dict.product.wishlistAdd}
-          className="absolute right-3 top-3 grid h-9 w-9 place-items-center rounded-full bg-ivory/80 text-ink backdrop-blur transition hover:bg-ivory">
+          className="absolute left-2 top-2 grid h-9 w-9 place-items-center text-ink transition hover:scale-110">
           <HeartIcon width={17} filled={wish.has(p.id)} />
         </button>
         <button onClick={() => setQuick(true)}
-          className="absolute inset-x-3 bottom-3 hidden translate-y-2 bg-ivory/95 py-3 text-[10.5px] uppercase tracking-[0.22em] opacity-0 transition-all duration-500 group-hover:translate-y-0 group-hover:opacity-100 lg:block">
+          className="absolute inset-x-3 bottom-3 hidden translate-y-2 border border-ink bg-ivory py-2.5 text-[11px] font-medium uppercase tracking-[0.14em] opacity-0 transition-all duration-500 group-hover:translate-y-0 group-hover:opacity-100 lg:block">
           {dict.shop.quickView}
         </button>
       </div>
-      <div className="pt-4">
-        <p className="text-[10px] uppercase tracking-[0.2em] text-gold-deep">
+      <div className="px-2 pt-3.5 text-center">
+        <h3 className="text-[14px] font-normal leading-snug text-ink sm:text-[15px]"><Link href={link}>{name}</Link></h3>
+        <Price priceCents={p.price_cents} saleCents={p.sale_price_cents} regional={p.regional} className="mt-1 justify-center text-[14px] text-charcoal" />
+        <p className="mt-1 text-[11px] uppercase tracking-[0.12em] text-mist">
           {soldOut ? dict.badges.soldOut : p.fulfilment_type === "made_to_order" ? dict.badges.madeToOrder : dict.badges.readyToShip}
         </p>
-        <h3 className="mt-1.5 font-serif text-[19px] leading-tight sm:text-xl"><Link href={link}>{name}</Link></h3>
-        <Price priceCents={p.price_cents} saleCents={p.sale_price_cents} regional={p.regional} className="mt-1.5 text-charcoal" />
         {p.colors.length > 1 && (
-          <div className="mt-2.5 flex gap-1.5">
+          <div className="mt-2 flex justify-center gap-1.5">
             {p.colors.slice(0, 6).map((c) => (
-              <span key={c.name} title={c.name} className="h-3 w-3 rounded-full border border-line" style={{ background: c.hex ?? "#e4d5c0" }} />
+              <span key={c.name} title={c.name} className="h-3 w-3 rounded-full border border-line" style={{ background: c.hex ?? "#e6e6e6" }} />
             ))}
           </div>
         )}
@@ -85,7 +85,7 @@ function QuickView({ p, onClose }: { p: ProductCardData; onClose: () => void }) 
         <div className="flex flex-col p-8">
           <button onClick={onClose} className="self-end" aria-label={dict.common.close}><CloseIcon /></button>
           <p className="eyebrow mt-4">{p.fulfilment_type === "made_to_order" ? dict.badges.madeToOrder : dict.badges.readyToShip}</p>
-          <h2 className="display mt-3 text-4xl">{name}</h2>
+          <h2 className="display mt-3 text-2xl">{name}</h2>
           <Price priceCents={p.price_cents} saleCents={p.sale_price_cents} regional={p.regional} size="lg" className="mt-4" />
           {p.sizes.length > 0 && (
             <div className="mt-6">

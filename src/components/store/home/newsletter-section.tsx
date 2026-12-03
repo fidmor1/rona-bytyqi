@@ -5,11 +5,11 @@ import { useStore } from "../providers";
 export function NewsletterSection() {
   const { dict } = useStore();
   return (
-    <section className="container-luxe pt-24 sm:pt-32">
-      <div className="mx-auto max-w-2xl border-y border-line py-16 text-center">
-        <h2 className="display text-4xl sm:text-5xl">{dict.home.newsletterTitle}</h2>
-        <p className="mx-auto mt-4 max-w-md text-[15px] text-stone">{dict.home.newsletterLead}</p>
-        <div className="mx-auto mt-8 max-w-md text-left"><NewsletterForm source="home" /></div>
+    <section className="mt-20 border-t border-line sm:mt-28">
+      <div className="container-luxe py-16 text-center sm:py-20">
+        <h2 className="text-[22px] font-semibold uppercase tracking-[0.08em] sm:text-[26px]">{dict.home.newsletterTitle}</h2>
+        <p className="mx-auto mt-3 max-w-md text-[14px] text-stone">{dict.home.newsletterLead}</p>
+        <div className="mx-auto mt-8 max-w-lg text-left"><NewsletterForm source="home" /></div>
       </div>
     </section>
   );

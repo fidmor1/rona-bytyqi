@@ -1,33 +1,37 @@
 @import "tailwindcss";
-@import "@fontsource/cormorant-garamond/300.css";
 @import "@fontsource/cormorant-garamond/400.css";
 @import "@fontsource/cormorant-garamond/500.css";
-@import "@fontsource/cormorant-garamond/400-italic.css";
-@import "@fontsource-variable/jost/index.css";
+@import "@fontsource-variable/albert-sans/index.css";
+@import "@fontsource-variable/albert-sans/wght-italic.css";
 
 /* ------------------------------------------------------------------
    RONA BYTYQI design tokens
    Champagne · ivory · warm beige · nude · black · subtle gold
 ------------------------------------------------------------------- */
 @theme {
-  --color-ivory: #fbf8f3;
-  --color-porcelain: #f6f0e7;
-  --color-champagne: #efe3cf;
-  --color-beige: #e4d5c0;
-  --color-nude: #d6bba4;
-  --color-blush: #e9d6c8;
-  --color-ink: #1b1916;
-  --color-charcoal: #3a3631;
-  --color-stone: #7b7266;
-  --color-mist: #a99f92;
-  --color-line: #e7ddcd;
-  --color-gold: #b08d57;
-  --color-gold-deep: #8a6c3e;
-  --color-success: #4f6b4a;
-  --color-danger: #9b3b30;
+  /* Clean white storefront: near-black ink, neutral greys, red only for sale.
+     Token names are kept so every component picks up the new palette. */
+  --color-ivory: #ffffff;
+  --color-porcelain: #f6f6f5;
+  --color-champagne: #f1f0ee;
+  --color-beige: #e7e5e2;
+  --color-nude: #d8d5d0;
+  --color-blush: #f3efec;
+  --color-ink: #1b1919;
+  --color-charcoal: #4c4c4c;
+  --color-stone: #6f6f6f;
+  --color-mist: #a5a5a5;
+  --color-line: #e6e6e6;
+  --color-gold: #1b1919;
+  --color-gold-deep: #4c4c4c;
+  --color-success: #3f6b45;
+  --color-danger: #c8102e;
+  --color-sale: #c8102e;
 
-  --font-serif: "Cormorant Garamond", "Times New Roman", Georgia, serif;
-  --font-sans: "Jost Variable", "Helvetica Neue", Arial, sans-serif;
+  /* One sans family throughout; the serif is kept only for the RONA BYTYQI wordmark. */
+  --font-serif: "Albert Sans Variable", "Helvetica Neue", Arial, sans-serif;
+  --font-sans: "Albert Sans Variable", "Helvetica Neue", Arial, sans-serif;
+  --font-logo: "Cormorant Garamond", "Times New Roman", Georgia, serif;
 
   --tracking-luxe: 0.28em;
   --tracking-wide2: 0.14em;
@@ -39,6 +43,11 @@
   @keyframes fade-up {
     from { opacity: 0; transform: translateY(14px); }
     to { opacity: 1; transform: translateY(0); }
+  }
+  --animate-marquee: marquee 38s linear infinite;
+  @keyframes marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
   }
   @keyframes fade-in {
     from { opacity: 0; }
@@ -52,7 +61,7 @@
     background: var(--color-ivory);
     color: var(--color-ink);
     font-family: var(--font-sans);
-    font-weight: 380;
+    font-weight: 400;
     -webkit-font-smoothing: antialiased;
   }
   ::selection { background: var(--color-champagne); color: var(--color-ink); }
@@ -64,42 +73,46 @@
 }
 
 @layer components {
-  .eyebrow { @apply text-[11px] uppercase tracking-[var(--tracking-luxe)] text-stone; }
-  .display { @apply font-serif font-light leading-[1.02] tracking-[-0.01em]; }
-  .container-luxe { @apply mx-auto w-full max-w-[1440px] px-5 sm:px-8 lg:px-12; }
+  .eyebrow { @apply text-[11px] font-medium uppercase tracking-[0.2em] text-stone; }
+  .display { @apply font-sans font-light uppercase leading-[1.08] tracking-[0.04em]; }
+  .wordmark { font-family: var(--font-logo); @apply font-medium uppercase leading-none tracking-[0.3em]; }
+  .section-title { @apply text-center font-sans text-[22px] font-light uppercase tracking-[0.12em] sm:text-[28px]; }
+  .container-luxe { @apply mx-auto w-full max-w-[1600px] px-4 sm:px-6 lg:px-10; }
 
-  .btn { @apply inline-flex items-center justify-center gap-2 px-8 h-12 text-[12px] uppercase tracking-[0.2em] transition-all duration-500 ease-[var(--ease-luxe)] disabled:opacity-40 disabled:cursor-not-allowed select-none; }
-  .btn-primary { @apply inline-flex items-center justify-center gap-2 px-8 h-12 text-[12px] uppercase tracking-[0.2em] transition-all duration-500 ease-[var(--ease-luxe)] disabled:opacity-40 disabled:cursor-not-allowed select-none bg-ink text-ivory hover:bg-charcoal; }
-  .btn-outline { @apply inline-flex items-center justify-center gap-2 px-8 h-12 text-[12px] uppercase tracking-[0.2em] transition-all duration-500 ease-[var(--ease-luxe)] disabled:opacity-40 disabled:cursor-not-allowed select-none border border-ink text-ink hover:bg-ink hover:text-ivory; }
-  .btn-light { @apply inline-flex items-center justify-center gap-2 px-8 h-12 text-[12px] uppercase tracking-[0.2em] transition-all duration-500 ease-[var(--ease-luxe)] disabled:opacity-40 disabled:cursor-not-allowed select-none bg-ivory/95 text-ink hover:bg-ivory; }
-  .btn-gold { @apply inline-flex items-center justify-center gap-2 px-8 h-12 text-[12px] uppercase tracking-[0.2em] transition-all duration-500 ease-[var(--ease-luxe)] disabled:opacity-40 disabled:cursor-not-allowed select-none bg-gold text-ivory hover:bg-gold-deep; }
+  .btn { @apply inline-flex items-center justify-center gap-2 px-7 h-11 text-[12px] font-medium uppercase tracking-[0.16em] transition-all duration-300 ease-[var(--ease-luxe)] disabled:opacity-40 disabled:cursor-not-allowed select-none; }
+  .btn-primary { @apply inline-flex items-center justify-center gap-2 px-7 h-11 text-[12px] font-medium uppercase tracking-[0.16em] transition-all duration-300 ease-[var(--ease-luxe)] disabled:opacity-40 disabled:cursor-not-allowed select-none bg-ink text-ivory hover:bg-charcoal; }
+  .btn-outline { @apply inline-flex items-center justify-center gap-2 px-7 h-11 text-[12px] font-medium uppercase tracking-[0.16em] transition-all duration-300 ease-[var(--ease-luxe)] disabled:opacity-40 disabled:cursor-not-allowed select-none border border-ink bg-transparent text-ink hover:bg-ink hover:text-ivory; }
+  .btn-light { @apply inline-flex items-center justify-center gap-2 px-7 h-11 text-[12px] font-medium uppercase tracking-[0.16em] transition-all duration-300 ease-[var(--ease-luxe)] disabled:opacity-40 disabled:cursor-not-allowed select-none border border-ink bg-ivory text-ink hover:bg-ink hover:text-ivory; }
+  .btn-gold { @apply inline-flex items-center justify-center gap-2 px-7 h-11 text-[12px] font-medium uppercase tracking-[0.16em] transition-all duration-300 ease-[var(--ease-luxe)] disabled:opacity-40 disabled:cursor-not-allowed select-none bg-gold text-ivory hover:bg-gold-deep; }
   .link-underline { @apply relative after:absolute after:left-0 after:-bottom-0.5 after:h-px after:w-full after:origin-right after:scale-x-0 after:bg-current after:transition-transform after:duration-500 hover:after:origin-left hover:after:scale-x-100; }
 
+  .footer-h { @apply relative pb-3 text-[13px] font-semibold uppercase tracking-[0.14em] text-ink after:absolute after:bottom-0 after:left-0 after:h-px after:w-8 after:bg-ink; }
+
   .field { @apply block w-full border-0 border-b border-line bg-transparent px-0 py-3 text-[15px] text-ink placeholder:text-mist focus:border-ink focus:outline-none focus:ring-0 transition-colors; }
-  .field-box { @apply block w-full border border-line bg-white/60 px-4 py-3 text-[15px] text-ink placeholder:text-mist focus:border-ink focus:outline-none transition-colors; }
+  .field-box { @apply block w-full border border-line bg-white px-4 py-3 text-[15px] text-ink placeholder:text-mist focus:border-ink focus:outline-none transition-colors; }
   .label { @apply mb-1 block text-[11px] uppercase tracking-[0.16em] text-stone; }
 
   .badge { @apply inline-flex items-center px-2.5 py-1 text-[10px] uppercase tracking-[0.18em]; }
-  .badge-rts { @apply inline-flex items-center px-2.5 py-1 text-[10px] uppercase tracking-[0.18em] bg-ink text-ivory; }
-  .badge-mto { @apply inline-flex items-center px-2.5 py-1 text-[10px] uppercase tracking-[0.18em] border border-gold text-gold-deep bg-ivory/90; }
-  .badge-new { @apply inline-flex items-center px-2.5 py-1 text-[10px] uppercase tracking-[0.18em] bg-ivory/90 text-ink; }
-  .badge-sale { @apply inline-flex items-center px-2.5 py-1 text-[10px] uppercase tracking-[0.18em] bg-danger text-ivory; }
+  .badge-rts { @apply inline-flex items-center px-2.5 py-1 text-[10px] uppercase tracking-[0.18em] border border-ink bg-ivory text-ink; }
+  .badge-mto { @apply inline-flex items-center px-2.5 py-1 text-[10px] uppercase tracking-[0.18em] border border-ink text-ink bg-ivory; }
+  .badge-new { @apply inline-flex items-center px-2 py-0.5 text-[10px] font-medium uppercase tracking-[0.14em] border border-ink bg-ivory text-ink; }
+  .badge-sale { @apply inline-flex items-center px-2 py-0.5 text-[10px] font-medium uppercase tracking-[0.14em] border border-ink bg-ivory text-ink; }
 
   .prose-luxe { @apply text-[15px] leading-[1.8] text-charcoal; }
-  .prose-luxe h1 { @apply font-serif text-4xl font-light text-ink mb-6; }
-  .prose-luxe h2 { @apply font-serif text-2xl text-ink mt-10 mb-3; }
+  .prose-luxe h1 { @apply text-3xl font-light uppercase tracking-[0.06em] text-ink mb-6; }
+  .prose-luxe h2 { @apply text-xl font-normal uppercase tracking-[0.06em] text-ink mt-10 mb-3; }
   .prose-luxe h3 { @apply font-medium text-ink mt-6 mb-2; }
   .prose-luxe p { @apply mb-4; }
   .prose-luxe ul { @apply mb-4 list-disc pl-5; }
   .prose-luxe table { @apply my-6 w-full border-collapse text-sm; }
   .prose-luxe th { @apply border-b border-ink py-2 pr-4 text-left text-[11px] font-normal uppercase tracking-[0.14em] text-stone; }
   .prose-luxe td { @apply border-b border-line py-2 pr-4; }
-  .prose-luxe a { @apply underline underline-offset-4 decoration-gold; }
+  .prose-luxe a { @apply underline underline-offset-4 decoration-mist; }
 
   /* Editorial placeholder used when a product or banner has no photograph yet */
   .silk { background:
       radial-gradient(120% 80% at 20% 10%, rgba(255,255,255,.75), transparent 55%),
-      radial-gradient(90% 70% at 85% 80%, rgba(176,141,87,.22), transparent 60%),
+      radial-gradient(90% 70% at 85% 80%, rgba(0,0,0,.05), transparent 60%),
       linear-gradient(160deg, var(--color-champagne), var(--color-nude) 60%, var(--color-beige)); }
 }
 

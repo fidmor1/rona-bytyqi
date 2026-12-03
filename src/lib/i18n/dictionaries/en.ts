@@ -139,7 +139,7 @@ const en = {
   footer: {
     shop: "Shop", help: "Client care", company: "RONA BYTYQI", shipping: "Shipping", returns: "Returns & refunds", faq: "FAQ",
     contact: "Contact", privacy: "Privacy policy", terms: "Terms & conditions", cookies: "Cookie policy", cookieSettings: "Cookie settings",
-    about: "About", rights: "All rights reserved.", trackOrder: "Track an order", requestReturn: "Request a return",
+    newsletter: "Newsletter", about: "About", rights: "All rights reserved.", trackOrder: "Track an order", requestReturn: "Request a return",
   },
   cookies: {
     title: "Your privacy", body: "We use essential cookies to run the shop. With your consent we also use analytics and marketing cookies to improve your experience.",

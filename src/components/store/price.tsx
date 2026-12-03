@@ -24,8 +24,8 @@ export function Price({ priceCents, saleCents, regional, className, size = "md" 
     <span className={clsx("inline-flex flex-wrap items-baseline gap-x-2 tabular-nums tracking-wide", sz, className)}>
       {onSale ? (
         <>
-          <span className="text-danger">{fmt(saleCents!, regional, true)}</span>
           <s className="text-mist">{fmt(priceCents, regional)}</s>
+          <span className="text-sale">{fmt(saleCents!, regional, true)}</span>
         </>
       ) : (
         <span>{fmt(priceCents, regional)}</span>

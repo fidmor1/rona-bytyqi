@@ -141,7 +141,7 @@ const sq: Dictionary = {
   footer: {
     shop: "Dyqani", help: "Kujdesi për klientet", company: "RONA BYTYQI", shipping: "Dërgesa", returns: "Kthimet dhe rimbursimet", faq: "Pyetje",
     contact: "Kontakt", privacy: "Politika e privatësisë", terms: "Kushtet e përdorimit", cookies: "Politika e cookies", cookieSettings: "Cilësimet e cookies",
-    about: "Rreth nesh", rights: "Të gjitha të drejtat e rezervuara.", trackOrder: "Gjurmo porosinë", requestReturn: "Kërko kthim",
+    newsletter: "Buletini", about: "Rreth nesh", rights: "Të gjitha të drejtat e rezervuara.", trackOrder: "Gjurmo porosinë", requestReturn: "Kërko kthim",
   },
   cookies: {
     title: "Privatësia juaj", body: "Përdorim cookies thelbësore për funksionimin e dyqanit. Me pëlqimin tuaj përdorim edhe cookies analitike dhe marketingu për të përmirësuar përvojën tuaj.",
