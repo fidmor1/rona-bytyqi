@@ -51,10 +51,14 @@ live shop later.
    | `SITE_ACCESS_USER` | e.g. `preview` |
    | `SITE_ACCESS_PASSWORD` | a strong password shared with the reviewers |
 
-   Deploy with the test cron schedule (Hobby allows daily jobs only):
+   Deploy with the test cron schedule (Hobby allows daily jobs only). Vercel's
+   build reads `vercel.json` from the uploaded files, so swap the test schedule
+   in for the upload and put the original back afterwards:
 
    ```bash
-   npx vercel deploy --prod --local-config vercel.test.json
+   cp vercel.json /tmp/vercel.json.bak && cp vercel.test.json vercel.json
+   npx vercel deploy --prod
+   cp /tmp/vercel.json.bak vercel.json
    ```
 5. **Supabase → Authentication → URL configuration** — set the Site URL to the
    test address and add `<test address>/**` to the redirect URLs.

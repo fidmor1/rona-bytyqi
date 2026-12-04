@@ -1,0 +1,4 @@
+local-assets
+node_modules
+.next
+supabase/.temp

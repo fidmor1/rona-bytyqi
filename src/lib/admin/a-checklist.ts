@@ -1,6 +1,7 @@
 import "server-only";
 import { svc } from "@/lib/admin/a-db";
 import { serverEnv } from "@/lib/env";
+import { getAdapter } from "@/lib/payments/registry";
 
 export interface CheckItem { key: string; label: string; ok: boolean; detail: string; href?: string }
 
@@ -11,7 +12,7 @@ export interface CheckItem { key: string; label: string; ok: boolean; detail: st
 export async function launchChecklist(): Promise<CheckItem[]> {
   const db = svc();
   const [pm, ship, tax, pages, settings, rates] = await Promise.all([
-    db.from("payment_methods").select("code, is_enabled"),
+    db.from("payment_methods").select("code, is_enabled, adapter, kind"),
     db.from("shipping_methods").select("id, price_cents, weight_tiers, is_active, shipping_zones!inner(is_active)").eq("is_active", true).eq("shipping_zones.is_active", true),
     db.from("tax_rules").select("code, is_active, requires_professional_review, reviewed_at"),
     db.from("pages").select("slug, is_published, needs_legal_review"),
@@ -23,7 +24,11 @@ export async function launchChecklist(): Promise<CheckItem[]> {
   const legal = set("legal");
   const prod = set("production");
 
-  const enabledPm = (pm.data ?? []).filter((m) => m.is_enabled);
+  // Same rule as checkout: a method only counts if its adapter is really configured.
+  const ready = (m: { adapter: string; kind: "card" | "manual_transfer" }) => { try { return getAdapter(m.adapter, m.kind).describe().configured; } catch { return false; } };
+  const switchedOn = (pm.data ?? []).filter((m) => m.is_enabled);
+  const enabledPm = switchedOn.filter(ready);
+  const notReadyPm = switchedOn.filter((m) => !ready(m));
   const priced = (ship.data ?? []).filter((m) => m.price_cents != null || (Array.isArray(m.weight_tiers) && m.weight_tiers.length > 0));
   const activeTax = (tax.data ?? []).filter((t) => t.is_active);
   const unreviewedTax = activeTax.filter((t) => t.requires_professional_review && !t.reviewed_at);
@@ -39,7 +44,8 @@ export async function launchChecklist(): Promise<CheckItem[]> {
 
   return [
     { key: "payments", label: "A payment method is switched on", ok: enabledPm.length > 0,
-      detail: enabledPm.length ? `On: ${enabledPm.map((m) => m.code).join(", ")}` : "All payment methods are off — customers cannot pay.", href: "/admin/payments/methods" },
+      detail: [enabledPm.length ? `Working: ${enabledPm.map((m) => m.code).join(", ")}` : "No payment method is working — customers cannot pay.",
+        notReadyPm.length ? `Switched on but not connected (hidden at checkout): ${notReadyPm.map((m) => m.code).join(", ")}` : ""].filter(Boolean).join(" · "), href: "/admin/payments/methods" },
     { key: "shipping", label: "Shipping methods with prices", ok: priced.length > 0,
       detail: priced.length ? `${priced.length} active method${priced.length === 1 ? "" : "s"} with a price` : "No active shipping method has a price yet.", href: "/admin/shipping" },
     { key: "tax", label: "Tax & customs rules reviewed and active", ok: activeTax.length > 0 && unreviewedTax.length === 0,
