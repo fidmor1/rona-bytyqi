@@ -11,22 +11,17 @@
  *   node scripts/seed-demo.mjs
  */
 import { readFileSync } from "node:fs";
-import { randomUUID } from "node:crypto";
+import { randomBytes, randomUUID } from "node:crypto";
 import sharp from "sharp";
 import { createClient } from "@supabase/supabase-js";
+import { checkTarget, loadEnv, plainArgs } from "./lib/target.mjs";
 
 // ---- env (.env.local) ------------------------------------------------------
-for (const line of readFileSync(new URL("../.env.local", import.meta.url), "utf8").split("\n")) {
-  const m = line.match(/^([A-Z0-9_]+)=(.*)$/);
-  if (m && !process.env[m[1]]) process.env[m[1]] = m[2].replace(/^"|"$/g, "");
-}
+await loadEnv();
 const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
 if (!url || !key) throw new Error("Missing NEXT_PUBLIC_SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY in .env.local");
-if (!/^https?:\/\/(127\.0\.0\.1|localhost)(:\d+)?/.test(url)) {
-  console.error(`Refusing to seed demo data into a non-local database (${url}).`);
-  process.exit(1);
-}
+const target = checkTarget(url);
 const db = createClient(url, key, { auth: { persistSession: false } });
 const must = (r, what) => { if (r.error) throw new Error(`${what}: ${r.error.message}`); return r.data; };
 
@@ -261,13 +256,16 @@ async function main() {
 
   // Demo admin user
   const email = "admin@demo.local";
-  const password = "demo-admin-password";
+  // Hosted test sites get a strong random password, shown once below.
+  const password = target.remote ? randomBytes(15).toString("base64url") : "demo-admin-password";
   const list = must(await db.auth.admin.listUsers(), "list users");
   let user = list.users.find((u) => u.email === email);
   if (!user) user = must(await db.auth.admin.createUser({ email, password, email_confirm: true }), "create admin").user;
+  else if (target.remote) must(await db.auth.admin.updateUserById(user.id, { password }), "reset admin password");
   must(await db.from("admin_users").upsert({ user_id: user.id, email, full_name: "Demo Admin", role: "super_admin", is_active: true }), "admin_users");
 
-  console.log(`Done. Demo admin: ${email} / ${password} (local only)`);
+  if (!target.remote) console.log(`Done. Demo admin: ${email} / ${password} (local only)`);
+  else console.log(`Done. Test-site admin: ${email}\nPassword (shown once, store it safely): ${password}`);
 }
 
 main().catch((e) => { console.error(e); process.exit(1); });

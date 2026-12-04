@@ -2,10 +2,12 @@ import type { MetadataRoute } from "next";
 import { createClient } from "@supabase/supabase-js";
 import { publicEnv, isSupabaseConfigured } from "@/lib/env";
 import { locales } from "@/lib/i18n/config";
+import { siteAccessEnabled } from "@/lib/site-access";
 
 export const revalidate = 3600;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  if (siteAccessEnabled()) return []; // private test deployment
   const base = publicEnv.siteUrl;
   const entry = (path: string, lastModified?: string, priority = 0.6): MetadataRoute.Sitemap[number] => ({
     url: `${base}/en${path}`, lastModified, priority,

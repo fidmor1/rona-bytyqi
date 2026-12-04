@@ -18,22 +18,17 @@ import { join } from "node:path";
 import { randomUUID } from "node:crypto";
 import sharp from "sharp";
 import { createClient } from "@supabase/supabase-js";
+import { checkTarget, loadEnv, plainArgs } from "./lib/target.mjs";
 
-for (const line of readFileSync(new URL("../.env.local", import.meta.url), "utf8").split("\n")) {
-  const m = line.match(/^([A-Z0-9_]+)=(.*)$/);
-  if (m && !process.env[m[1]]) process.env[m[1]] = m[2].replace(/^"|"$/g, "");
-}
+await loadEnv();
 const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
 if (!url || !key) throw new Error("Missing NEXT_PUBLIC_SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY in .env.local");
-if (!/^https?:\/\/(127\.0\.0\.1|localhost)(:\d+)?/.test(url)) {
-  console.error(`Refusing to seed test photos into a non-local database (${url}).`);
-  process.exit(1);
-}
+const target = checkTarget(url);
 const db = createClient(url, key, { auth: { persistSession: false } });
 const must = (r, what) => { if (r.error) throw new Error(`${what}: ${r.error.message}`); return r.data; };
 
-const DIR = process.argv[2] ?? new URL("../local-assets/photos/", import.meta.url).pathname;
+const DIR = plainArgs()[0] ?? new URL("../local-assets/photos/", import.meta.url).pathname;
 const files = readdirSync(DIR).filter((f) => /\.(jpe?g|png|webp)$/i.test(f)).sort();
 /** Find a photo by the start of its file name. */
 const photo = (prefix) => {

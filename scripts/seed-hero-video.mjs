@@ -11,18 +11,16 @@ import { readFileSync } from "node:fs";
 import { randomUUID } from "node:crypto";
 import sharp from "sharp";
 import { createClient } from "@supabase/supabase-js";
+import { checkTarget, loadEnv, plainArgs } from "./lib/target.mjs";
 
-for (const line of readFileSync(new URL("../.env.local", import.meta.url), "utf8").split("\n")) {
-  const m = line.match(/^([A-Z0-9_]+)=(.*)$/);
-  if (m && !process.env[m[1]]) process.env[m[1]] = m[2].replace(/^"|"$/g, "");
-}
+await loadEnv();
 const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
-if (!/^https?:\/\/(127\.0\.0\.1|localhost)(:\d+)?/.test(url ?? "")) { console.error(`Refusing to change a non-local database (${url}).`); process.exit(1); }
+const target = checkTarget(url);
 const db = createClient(url, key, { auth: { persistSession: false } });
 const must = (r, what) => { if (r.error) throw new Error(`${what}: ${r.error.message}`); return r.data; };
 
-const arg = process.argv[2];
+const [arg, posterArg] = plainArgs();
 if (!arg) { console.error("Usage: node scripts/seed-hero-video.mjs <video.mp4|video.webm> | --remove"); process.exit(1); }
 const row = must(await db.from("content_blocks").select("value").eq("key", "home.hero").single(), "hero");
 let video_path = null;
@@ -34,9 +32,9 @@ if (arg !== "--remove") {
   if (buf.byteLength > 25 * 1024 * 1024) throw new Error("Video is larger than 25 MB.");
   video_path = `hero/${randomUUID()}.${kind}`;
   must(await db.storage.from("site-media").upload(video_path, buf, { contentType: `video/${kind}` }), "upload");
-  if (process.argv[3]) {
+  if (posterArg) {
     // Poster: shown while the video loads and to visitors who prefer reduced motion.
-    const webp = await sharp(process.argv[3]).rotate().resize({ width: 1080, withoutEnlargement: true }).webp({ quality: 82 }).toBuffer();
+    const webp = await sharp(posterArg).rotate().resize({ width: 1080, withoutEnlargement: true }).webp({ quality: 82 }).toBuffer();
     video_poster_path = `home/${randomUUID()}-poster.webp`;
     must(await db.storage.from("site-content").upload(video_poster_path, webp, { contentType: "image/webp" }), "poster upload");
   }
