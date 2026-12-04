@@ -50,6 +50,7 @@ live shop later.
    | `CRON_SECRET` | 32+ random characters |
    | `SITE_ACCESS_USER` | e.g. `preview` |
    | `SITE_ACCESS_PASSWORD` | a strong password shared with the reviewers |
+   | `SITE_ACCESS_LINK_TOKEN` | optional, 16+ random characters — enables the shareable access link |
 
    Deploy with the test cron schedule (Hobby allows daily jobs only). Vercel's
    build reads `vercel.json` from the uploaded files, so swap the test schedule
@@ -68,6 +69,10 @@ live shop later.
 - Every page (shop and admin) first asks for `SITE_ACCESS_USER` /
   `SITE_ACCESS_PASSWORD` in the browser's sign-in box; search engines are told
   not to index it, `robots.txt` disallows everything and the sitemap is empty.
+- With `SITE_ACCESS_LINK_TOKEN` set, `https://<test address>/?access=<token>`
+  lets a browser in without the sign-in box (remembered for 30 days), so the
+  shop can be seen exactly as a customer sees it. Change the token to cut off
+  everyone who used the old link.
 - The admin additionally needs its own sign-in (the seeded test admin).
 - **Card payments are switched off**: the local test gateway only runs in
   development, and the bank's card gateway is not connected yet. Orders can be

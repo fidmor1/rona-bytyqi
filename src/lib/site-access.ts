@@ -5,7 +5,21 @@
  * user name and password with the browser's built-in sign-in box before
  * anything is shown, and search engines are told not to index the site.
  * Leave it unset for the public launch.
+ *
+ * SITE_ACCESS_LINK_TOKEN (optional) adds a shareable link instead of the
+ * sign-in box: opening any page with ?access=<token> stores the token in a
+ * cookie, and that browser can then browse like a normal visitor. Change the
+ * token to cut off everyone who used the old link.
  */
+export const SITE_ACCESS_COOKIE = "rb_site_access";
+export const SITE_ACCESS_PARAM = "access";
+
+/** True when the value matches the shareable-link token (if one is set). */
+export function isSiteAccessToken(value: string | null | undefined): boolean {
+  const token = process.env.SITE_ACCESS_LINK_TOKEN;
+  if (!token || token.length < 16 || !value) return false;
+  return sameText(value, token);
+}
 export function siteAccessEnabled(): boolean {
   return !!process.env.SITE_ACCESS_PASSWORD;
 }

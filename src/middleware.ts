@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { defaultLocale, isLocale, LOCALE_COOKIE } from "@/lib/i18n/config";
 import { refreshSession } from "@/lib/supabase/middleware";
-import { hasSiteAccess, siteAccessEnabled } from "@/lib/site-access";
+import { hasSiteAccess, isSiteAccessToken, siteAccessEnabled, SITE_ACCESS_COOKIE, SITE_ACCESS_PARAM } from "@/lib/site-access";
 
 /**
  * - Adds the locale prefix (/en, /sq) to storefront URLs, chosen from the
@@ -10,7 +10,8 @@ import { hasSiteAccess, siteAccessEnabled } from "@/lib/site-access";
  * - Sends signed-out visitors of /admin to the admin login (roles are
  *   enforced again server-side in every admin page and action).
  * - On private test deployments (SITE_ACCESS_PASSWORD set), asks for the
- *   test-site password first and keeps the site out of search engines.
+ *   test-site password first (or accepts the shareable access link) and
+ *   keeps the site out of search engines.
  */
 function preferredLocale(req: NextRequest): string {
   const saved = req.cookies.get(LOCALE_COOKIE)?.value;
@@ -21,7 +22,20 @@ function preferredLocale(req: NextRequest): string {
 
 export async function middleware(req: NextRequest) {
   if (siteAccessEnabled()) {
-    if (!hasSiteAccess(req.headers.get("authorization"))) {
+    // Shareable link: ?access=<token> → remember it in a cookie and drop it from the URL.
+    const linkToken = req.nextUrl.searchParams.get(SITE_ACCESS_PARAM);
+    if (linkToken !== null) {
+      const url = req.nextUrl.clone();
+      url.searchParams.delete(SITE_ACCESS_PARAM);
+      const res = NextResponse.redirect(url);
+      res.headers.set("X-Robots-Tag", "noindex, nofollow");
+      res.headers.set("Cache-Control", "no-store");
+      if (isSiteAccessToken(linkToken)) {
+        res.cookies.set(SITE_ACCESS_COOKIE, linkToken, { httpOnly: true, secure: true, sameSite: "lax", path: "/", maxAge: 60 * 60 * 24 * 30 });
+      }
+      return res;
+    }
+    if (!isSiteAccessToken(req.cookies.get(SITE_ACCESS_COOKIE)?.value) && !hasSiteAccess(req.headers.get("authorization"))) {
       return new NextResponse("This test site is private.", {
         status: 401,
         headers: { "WWW-Authenticate": 'Basic realm="RONA BYTYQI test site", charset="UTF-8"', "X-Robots-Tag": "noindex, nofollow", "Cache-Control": "no-store" },
