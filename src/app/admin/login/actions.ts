@@ -4,7 +4,10 @@ import { createClient } from "@/lib/supabase/server";
 import { rateLimit } from "@/lib/server/rate-limit";
 
 export async function signInAdmin(_: { error: string | null }, form: FormData): Promise<{ error: string | null }> {
-  const email = String(form.get("email") ?? "").trim().toLowerCase();
+  let email = String(form.get("email") ?? "").trim().toLowerCase();
+  // Test sites only: ADMIN_LOGIN_DOMAIN lets "admin" stand for admin@<domain>. Never set it on the live shop.
+  const domain = process.env.ADMIN_LOGIN_DOMAIN;
+  if (domain && email && !email.includes("@")) email = `${email}@${domain}`;
   const password = String(form.get("password") ?? "");
   const next = String(form.get("next") ?? "/admin");
   if (!(await rateLimit("admin-login", 10, 900))) return { error: "Too many attempts. Please wait 15 minutes." };

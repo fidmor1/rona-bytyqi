@@ -50,6 +50,7 @@ live shop later.
    | `CRON_SECRET` | 32+ random characters |
    | `SITE_ACCESS_USER` | e.g. `preview` |
    | `SITE_ACCESS_PASSWORD` | a strong password shared with the reviewers |
+   | `ADMIN_LOGIN_DOMAIN` | test site only, e.g. `demo.local` — lets `admin` be typed instead of `admin@demo.local`. Never set on the live shop |
    | `SITE_ACCESS_LINK_TOKEN` | optional, 16+ random characters — enables the shareable access link |
 
    Deploy with the test cron schedule (Hobby allows daily jobs only). Vercel's

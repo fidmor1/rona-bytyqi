@@ -13,7 +13,7 @@ export default async function AdminLogin({ searchParams }: { searchParams: Promi
           <div className="mt-1 text-[10px] uppercase tracking-[0.3em] text-gold">Atelier admin</div>
           <h1 className="mt-12 font-serif text-4xl font-light">Welcome back</h1>
           <p className="mt-2 text-sm text-stone">Sign in with your administrator account.</p>
-          <LoginForm next={sp.next?.startsWith("/admin") ? sp.next : "/admin"} initialError={sp.error === "forbidden" ? "This account does not have administrator access." : undefined} />
+          <LoginForm allowUsername={!!process.env.ADMIN_LOGIN_DOMAIN} next={sp.next?.startsWith("/admin") ? sp.next : "/admin"} initialError={sp.error === "forbidden" ? "This account does not have administrator access." : undefined} />
         </div>
       </div>
     </div>
